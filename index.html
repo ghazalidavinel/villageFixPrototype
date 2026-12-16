@@ -1559,7 +1559,7 @@ ${
 ${
   reg
     ? `<form data-form="register" novalidate>${fld('rn', 'Full name', inp('rn', 'text', 'e.g. Ahmad Razak'), { req: 1 })}${fld('re', 'Email', inp('re', 'email', 'name@mail.my'), { req: 1 })}${fld('rp', 'Mobile number', inp('rp', 'tel', '012-3456789'), { req: 1 })}${fld('rz', 'Village zone', sel('rz', ZONES, 'Select your zone'), { req: 1 })}${fld('rpw', 'Password', inp('rpw', 'password'), { req: 1, hint: 'At least 8 characters with a letter and a number.' })}${fld('rpc', 'Confirm password', inp('rpc', 'password'), { req: 1 })}<button class="btn" style="width:100%">Create account</button></form>`
-    : `<div id="lerr"></div><form data-form="login" novalidate>${fld('le', 'Email', inp('le', 'email', 'name@mail.my'), { req: 1 })}${fld('lp', 'Password', inp('lp', 'password'), { req: 1 })}<button class="btn" style="width:100%">Log in</button></form>`
+    : `<div id="lerr">${S.notice ? `<div class="banner ok" role="status">${ico.ok}<div>${esc(S.notice)}</div></div>` : ''}</div><form data-form="login" novalidate>${fld('le', 'Email', inp('le', 'email', 'name@mail.my', S.prefill || ''), { req: 1 })}${fld('lp', 'Password', inp('lp', 'password'), { req: 1 })}<button class="btn" style="width:100%">Log in</button></form>`
 }</div>
 <div class="r"><h2 style="font-size:16px">Demo accounts</h2><p class="muted small" style="margin:4px 0 0">Choose an account to fill the form. All demo passwords are <b>${PW}</b>.</p><div class="demo-acc">${S.users
           .filter((u) => !['u2', 'u3', 'w2'].includes(u.id))
@@ -1979,6 +1979,8 @@ ${
           render();
         } else if (a === 'tab') {
           S.tab = el.dataset.v;
+          S.notice = '';
+          S.prefill = '';
           render();
         } else if (a === 'fill') {
           const u = U(id);
@@ -2269,6 +2271,8 @@ ${
             b.innerHTML = `<div class="banner bad" role="alert">${ico.bad}<div>This account is suspended. Contact the System Owner.</div></div>`;
             return;
           }
+          S.notice = '';
+          S.prefill = '';
           login(u);
           toast('Welcome, ' + u.name + '.');
         },
@@ -2302,8 +2306,12 @@ ${
             zone: $('#rz').value,
           };
           S.users.push(u);
-          login(u);
-          toast('Account created. Welcome to VillageFix.');
+          S.tab = 'login';
+          S.notice = 'Account created. Log in with the email and password you just registered.';
+          S.prefill = u.email;
+          render();
+          $('#lp')?.focus();
+          toast('Account created. Please log in.');
         },
         report(f) {
           const ok = check({
